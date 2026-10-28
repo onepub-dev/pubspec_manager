@@ -21,6 +21,18 @@ dev_dependencies:
 
 ''';
 void main() {
+  test('comment getter returns text and blank prefix entries', () {
+    final pubspec = PubSpec.loadFromString(
+        'name: demo\n# first\n\n#second\npublish_to: none\n');
+    final comments = pubspec.publishTo.comments;
+
+    expect(comments.comments, ['first', '', 'second']);
+    comments.append('added');
+    expect(comments.comments, ['first', '', 'second', 'added']);
+    expect(() => comments.comments.add('not allowed'), throwsUnsupportedError);
+    expect(pubspec.toString(), contains('# added\npublish_to: none'));
+  });
+
   test('nested and adjacent sections retain distinct comment owners', () {
     const yaml = '''
 name: ownership

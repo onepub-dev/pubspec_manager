@@ -56,7 +56,7 @@ dependencies:
       final pubspec = PubSpec.loadFromString(yaml);
 
       expect(pubspec.description.value, 'plain text');
-      expect(pubspec.description.comments.length, 1);
+      expect(pubspec.description.comments.comments, ['package note']);
       expect(pubspec.toString(), yaml);
     });
 
@@ -66,7 +66,7 @@ dependencies:
       final pubspec = PubSpec.loadFromString(yaml);
 
       expect(pubspec.description.value, 'first\nsecond');
-      expect(pubspec.description.comments.length, 2);
+      expect(pubspec.description.comments.comments, ['', 'package note']);
       expect(pubspec.toString(), yaml);
     });
 

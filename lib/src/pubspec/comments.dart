@@ -64,8 +64,15 @@ class Comments {
 
   /// Unmodifiable List of comments. To modify the comment list
   /// use [append], [removeAt] and [removeAll].
-  List<String> get comments =>
-      List.unmodifiable(_lines.map((line) => line.value));
+  List<String> get comments => List.unmodifiable(_lines.map((line) {
+        final text = line.text.trimLeft();
+        if (!text.startsWith('#')) {
+          // Blank prefix lines are kept so indices match removeAt().
+          return '';
+        }
+        final content = text.substring(1);
+        return content.startsWith(' ') ? content.substring(1) : content;
+      }));
 
   /// Add [comment] to the PubSpec
   /// after the last line in this comment section.
