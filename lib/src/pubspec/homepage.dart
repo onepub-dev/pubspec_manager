@@ -10,11 +10,11 @@ class Homepage implements Section {
 
   /// build homepage from an imported document line
   factory Homepage._fromDocument(Document document) {
-    final lineSection = document.getLineForKey(Homepage.keyName);
-    if (lineSection.missing) {
+    final line = document.findTopLevelKey(Homepage.keyName);
+    if (line.missing) {
       return Homepage._missing(document);
     } else {
-      return Homepage._(lineSection.headerLine);
+      return Homepage._(line);
     }
   }
 

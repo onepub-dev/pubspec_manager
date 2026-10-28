@@ -22,11 +22,11 @@ class Description implements Section {
             document.append(LineDetached('$keyName: $description')));
 
   factory Description._fromDocument(Document document) {
-    final line = document.getLineForKey(keyName);
+    final line = document.findTopLevelKey(keyName);
     if (line.missing) {
       return Description._missing(document);
     }
-    return Description._fromLine(line.headerLine);
+    return Description._fromLine(line);
   }
 
   @override

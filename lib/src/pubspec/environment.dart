@@ -30,7 +30,7 @@ class Environment implements Section {
         _section = SectionImpl.missing(document, keyName);
 
   factory Environment._fromDocument(Document document) {
-    final line = document.getLineForKey(Environment.keyName).headerLine;
+    final line = document.findTopLevelKey(Environment.keyName);
 
     if (line.missing) {
       return Environment._missing(document);
@@ -180,6 +180,7 @@ class Environment implements Section {
   void _ensure() {
     if (missing) {
       _section.headerLine = _section.document.append(LineDetached('$keyName:'));
+      _section.missing = false;
     }
   }
 

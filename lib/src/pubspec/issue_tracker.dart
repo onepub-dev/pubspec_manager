@@ -9,11 +9,11 @@ class IssueTracker implements Section {
   static const keyName = 'issue_tracker';
 
   factory IssueTracker._fromDocument(Document document) {
-    final lineSection = document.getLineForKey(IssueTracker.keyName);
-    if (lineSection.missing) {
+    final line = document.findTopLevelKey(IssueTracker.keyName);
+    if (line.missing) {
       return IssueTracker._missing(document);
     } else {
-      return IssueTracker._(lineSection.headerLine);
+      return IssueTracker._(line);
     }
   }
 

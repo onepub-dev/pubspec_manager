@@ -10,11 +10,11 @@ class Documentation implements Section {
   static const keyName = 'documentation';
 
   factory Documentation._fromDocument(Document document) {
-    final lineSection = document.getLineForKey(Documentation.keyName);
-    if (lineSection.missing) {
+    final line = document.findTopLevelKey(Documentation.keyName);
+    if (line.missing) {
       return Documentation._missing(document);
     } else {
-      return Documentation._(lineSection.headerLine);
+      return Documentation._(line);
     }
   }
 

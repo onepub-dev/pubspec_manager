@@ -7,11 +7,11 @@ class Repository extends SectionSingleLine {
 
   /// build Repository from an imported document line
   factory Repository._fromDocument(Document document) {
-    final lineSection = document.getLineForKey(Repository.keyName);
-    if (lineSection.missing) {
+    final line = document.findTopLevelKey(Repository.keyName);
+    if (line.missing) {
       return Repository.missing(document);
     } else {
-      return Repository._(lineSection.headerLine);
+      return Repository._(line);
     }
   }
 

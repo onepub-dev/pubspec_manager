@@ -18,11 +18,11 @@ class Name implements Section {
 
   /// build name from an imported document line
   factory Name._fromDocument(Document document) {
-    final lineSection = document.getLineForKey(Name.keyName);
-    if (lineSection.missing) {
+    final line = document.findTopLevelKey(Name.keyName);
+    if (line.missing) {
       return Name._missing(document);
     } else {
-      return Name._(lineSection.headerLine);
+      return Name._(line);
     }
   }
 

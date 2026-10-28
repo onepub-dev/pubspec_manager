@@ -15,11 +15,11 @@ class PublishTo implements Section {
 
   /// build PublishTo from an imported document line
   factory PublishTo._fromDocument(Document document) {
-    final lineSection = document.getLineForKey(PublishTo.keyName);
-    if (lineSection.missing) {
+    final line = document.findTopLevelKey(PublishTo.keyName);
+    if (line.missing) {
       return PublishTo._missing(document);
     } else {
-      return PublishTo._(lineSection.headerLine);
+      return PublishTo._(line);
     }
   }
 
