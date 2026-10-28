@@ -51,6 +51,25 @@ dependencies:
 ''';
 
   group('description', () {
+    test('ignores prefix comments when reading a single-line value', () {
+      const yaml = 'name: demo\n# package note\ndescription: plain text\n';
+      final pubspec = PubSpec.loadFromString(yaml);
+
+      expect(pubspec.description.value, 'plain text');
+      expect(pubspec.description.comments.length, 1);
+      expect(pubspec.toString(), yaml);
+    });
+
+    test('ignores prefix comments and blanks in a multiline value', () {
+      const yaml =
+          'name: demo\n\n# package note\ndescription: |\n  first\n  second\n';
+      final pubspec = PubSpec.loadFromString(yaml);
+
+      expect(pubspec.description.value, 'first\nsecond');
+      expect(pubspec.description.comments.length, 2);
+      expect(pubspec.toString(), yaml);
+    });
+
     test('create single', () async {
       final pubspec = PubSpec(name: 'test');
       pubspec.description.set('This is a pubspec');
@@ -133,7 +152,7 @@ With some more text''';
   });
 
   group('description', () {
-    test('simple ...', ()  {
+    test('simple ...', () {
       final pubspec = PubSpec.loadFromString(simple);
 
       expect(pubspec.description.value,

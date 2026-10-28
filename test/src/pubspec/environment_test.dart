@@ -6,6 +6,21 @@ import 'package:pubspec_manager/pubspec_manager.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('new environment renders when only sdk is set', () {
+    final pubspec = PubSpec.loadFromString('name: demo\n');
+    pubspec.environment.sdk = '>=3.0.0';
+
+    expect(pubspec.environment.toString(), 'environment:\n  sdk: >=3.0.0\n');
+  });
+
+  test('new environment renders when only flutter is set', () {
+    final pubspec = PubSpec.loadFromString('name: demo\n');
+    pubspec.environment.flutter = '>=3.0.0';
+
+    expect(
+        pubspec.environment.toString(), 'environment:\n  flutter: >=3.0.0\n');
+  });
+
   group('environment', () {
     ////////////////////////////////////////////////////////////
     test('set', () {

@@ -34,7 +34,8 @@ class MultiLine extends SectionImpl implements Section {
     }
     final sb = StringBuffer();
 
-    final first = lines.first.value;
+    // Prefix comments are part of SectionImpl.lines, but not the scalar.
+    final first = headerLine.value;
 
     /// Is it a yaml multi-line scalar string
     final scalar = first.startsWith(RegExp(r'^\s*[|>][+-]?[1-9]?\s*'));
@@ -42,10 +43,10 @@ class MultiLine extends SectionImpl implements Section {
     if (!scalar) {
       /// If this is a scalar then the first line will have the
       /// sclar indicator (| or >) which we don't output.
-      sb.write(lines.first.value);
+      sb.write(first);
     } else {
-      for (final line in lines.skip(1)) {
-        if (line == lines.last) {
+      for (final line in _children) {
+        if (line == _children.last) {
           // no trailing newline on the last line.
           // This means that for a single line description we
           // don't have a trailing newline

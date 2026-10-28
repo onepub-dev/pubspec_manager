@@ -27,7 +27,10 @@ class Environment implements Section {
   Environment._missing(Document document)
       : _sdk = VersionConstraint._missing(document, _sdkKey),
         _flutter = VersionConstraint._missing(document, _flutterKey),
-        _section = SectionImpl.missing(document, keyName);
+        _section = SectionImpl.missing(document, keyName) {
+    _sdkLine = LineImpl.missing(document, LineType.key);
+    _flutterLine = LineImpl.missing(document, LineType.key);
+  }
 
   factory Environment._fromDocument(Document document) {
     final line = document.findTopLevelKey(Environment.keyName);
@@ -195,11 +198,11 @@ class Environment implements Section {
     }
     final sb = StringBuffer()..writeln('$keyName:');
     if (!_sdkLine.missing) {
-      sb.writeln(_sdkLine);
+      sb.writeln(_sdkLine.text);
     }
 
     if (!_flutterLine.missing) {
-      sb.writeln(_flutterLine);
+      sb.writeln(_flutterLine.text);
     }
 
     return sb.toString();
