@@ -17,7 +17,7 @@ class Document {
   /// The path to the file that the pubspec.yaml was loaded from.
   late String pathTo;
 
-  /// List of sections that exist in this document.
+  /// Comment and blank lines mapped to their owning sections.
   final sections = <Line, Section>{};
 
   /// Load the pubspec.yaml from the file located at [pathTo]
@@ -244,6 +244,7 @@ class Document {
   void removeAll(List<Line> toBeRemoved) {
     for (final line in toBeRemoved) {
       _lines.remove(line);
+      sections.remove(line);
     }
     _reindex();
     _validate();
@@ -274,7 +275,13 @@ $line ''');
   /// tricky to determine (base in indent) which section the
   /// comment is attached to.
   bool isAttachedToSection(LineImpl line) {
-    for (final section in sections.values) {
+    // Descendant lists exclude comments/blanks: their ownership is recorded
+    // directly. Expanding every owner's lines here makes comment-heavy
+    // input cubic, since many map entries refer to the same section.
+    if (line.lineType == LineType.comment || line.lineType == LineType.blank) {
+      return sections.containsKey(line);
+    }
+    for (final section in sections.values.toSet()) {
       if (section.lines.contains(line)) {
         return true;
       }

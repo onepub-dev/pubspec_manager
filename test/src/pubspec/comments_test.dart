@@ -21,6 +21,125 @@ dev_dependencies:
 
 ''';
 void main() {
+  test('nested and adjacent sections retain distinct comment owners', () {
+    const yaml = '''
+name: ownership
+# dependency group
+dependencies:
+  # first dependency
+  first:
+# nested path
+
+    path: ../first
+  # second dependency
+  second: ^1.0.0
+
+# development group
+dev_dependencies:
+  # test dependency
+  test: ^1.0.0
+''';
+    final document = Document.loadFromString(yaml);
+    final dependencies = document.findSectionForKey('dependencies');
+    final first = document.findSectionForKey('first');
+    final path = document.findSectionForKey('path');
+    final second = document.findSectionForKey('second');
+    final development = document.findSectionForKey('dev_dependencies');
+    final testDependency = document.findSectionForKey('test');
+
+    expect(dependencies.comments.length, 1);
+    expect(first.comments.length, 1);
+    expect(path.comments.length, 2);
+    expect(second.comments.length, 1);
+    expect(development.comments.length, 2);
+    expect(testDependency.comments.length, 1);
+    for (final section in [
+      dependencies,
+      first,
+      path,
+      second,
+      development,
+      testDependency
+    ]) {
+      for (final line in section.lines.take(section.comments.length)) {
+        expect(document.sections[line], same(section));
+      }
+    }
+    // Looking up a section again must not claim an already-owned prefix.
+    expect(document.findSectionForKey('path').comments.length, 0);
+    expect(document.findSectionForKey('second').comments.length, 0);
+    expect(document.lines.map((line) => line.text).join('\n'),
+        yaml.substring(0, yaml.length - 1));
+  });
+
+  test('inserted comments have owners and removal clears ownership', () {
+    final document = Document.loadFromString('''
+name: ownership
+dependencies:
+  first: ^1.0.0
+  # second prefix
+  second: ^1.0.0
+''');
+    final first = document.findSectionForKey('first');
+    final second = document.findSectionForKey('second');
+    first.comments.append('inserted first');
+    second.comments.append('inserted second');
+    final firstComment = first.lines.first;
+    final secondComments = second.lines.take(2).toList();
+    expect(document.sections[firstComment], same(first));
+    for (final line in secondComments) {
+      expect(document.sections[line], same(second));
+    }
+    expect(document.findSectionForKey('first').comments.length, 0);
+    expect(document.findSectionForKey('second').comments.length, 0);
+    expect(document.lines.map((line) => line.lineNo),
+        orderedEquals(List.generate(document.lines.length, (i) => i + 1)));
+
+    first.comments.removeAt(0);
+    second.comments.removeAll();
+    expect(document.sections, isEmpty);
+    expect(document.lines, isNot(contains(firstComment)));
+    for (final line in secondComments) {
+      expect(document.lines, isNot(contains(line)));
+    }
+    first.comments.append('replacement');
+    expect(document.sections[first.lines.first], same(first));
+  });
+
+  test('large adjacent comment blocks preserve order and round trip', () async {
+    // Bounded input, with no machine-dependent stopwatch assertion. The
+    // second block exercises lookups against all owners of the first block.
+    const blockSize = 2048;
+    final firstBlock = List.generate(blockSize, (i) => '  # first $i');
+    final secondBlock = List.generate(blockSize, (i) => '  # second $i');
+    final yaml = [
+      'name: comment_heavy',
+      'dependencies:',
+      ...firstBlock,
+      '  first: ^1.0.0',
+      ...secondBlock,
+      '  second: ^1.0.0',
+      ''
+    ].join('\n');
+    final pubspec = PubSpec.loadFromString(yaml);
+    expect(pubspec.dependencies['first']!.comments.length, blockSize);
+    expect(pubspec.dependencies['second']!.comments.length, blockSize);
+    final document = pubspec.document;
+    expect(document.sections.keys.map((line) => line.text),
+        unorderedEquals([...firstBlock, ...secondBlock]));
+    final firstOwner = document.sections[document.lines[2]]!;
+    final secondOwner = document.sections[document.lines[blockSize + 3]]!;
+    expect(firstOwner, isNot(same(secondOwner)));
+    expect(firstOwner.lines.take(blockSize).map((line) => line.text),
+        orderedEquals(firstBlock));
+    expect(secondOwner.lines.take(blockSize).map((line) => line.text),
+        orderedEquals(secondBlock));
+    await withTempFile((tempFile) async {
+      pubspec.saveTo(tempFile);
+      expect(await io.File(tempFile).readAsString(), yaml);
+    });
+  });
+
   test('dependency append', () {
     const version = '1.5.1';
     final pubspec = PubSpec.loadFromString(content);

@@ -33,36 +33,30 @@ class Comments {
   List<Line> _commentsAsLine() {
     final document = _section.document;
 
-    final prefix = <Line>[];
+    final prefix = <LineImpl>[];
 
     final lines = document._lines;
 
     // search upwards for comments starting from the prior line
     var lineNo = _section.headerLine.lineNo - 2;
 
-    final toRegister = <LineImpl>[];
-
     for (; lineNo > 0; lineNo--) {
       final line = lines[lineNo];
       final type = line.lineType;
       if (type == LineType.comment || type == LineType.blank) {
         if (!document.isAttachedToSection(line)) {
-          prefix.insert(0, line);
-          toRegister.add(line);
+          prefix.add(line);
         }
       } else {
         break;
       }
     }
 
-    /// we need to delay the registration as the section
-    /// isn't fully initialised and registering a line
-    /// to a non-initialised section causes [document.isAttachedToSection]
-    /// to bail.
-    for (final register in toRegister) {
+    // Register ownership without inspecting the partially initialized section.
+    for (final register in prefix) {
       document.registerComment(register, _section);
     }
-    return prefix;
+    return prefix.reversed.toList();
   }
 
   /// The number of comment lines prepended to this section
@@ -82,7 +76,9 @@ class Comments {
     final commentLine = LineImpl.forInsertion(
         document, '${LineImpl.expandi(_section.headerLine.indent)}# $comment');
     _lines.add(commentLine);
-    document.insertBefore(commentLine, _section.headerLine);
+    document
+      ..insertBefore(commentLine, _section.headerLine)
+      ..registerComment(commentLine, _section);
     return this;
   }
 
