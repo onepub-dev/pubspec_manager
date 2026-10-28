@@ -1,3 +1,8 @@
+# 4.1.1
+- Bound searches for missing relative pubspec paths and comment-heavy YAML.
+- Reject line breaks in single-line metadata and comments to prevent YAML key injection.
+- Select top-level pubspec metadata even when nested keys use the same name.
+
 # 4.1.0
 - upgraded deps and lint fixes.
 - fixed a bug where the DependencyPath.path field was final. Added a setting to make it mutable as we do for other dependeny type fields.
