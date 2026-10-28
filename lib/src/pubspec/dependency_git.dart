@@ -66,6 +66,7 @@ class DependencyGit extends Dependency {
   String get name => _name;
 
   set name(String name) {
+    _validateSingleLine(name);
     _name = name;
     _line.key = name;
   }

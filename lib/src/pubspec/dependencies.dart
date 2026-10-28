@@ -53,6 +53,29 @@ class Dependencies {
   ///
   /// See: [remove] and [removeAll]
   Dependency add(DependencyBuilder dependencyBuilder) {
+    _validateSingleLine(dependencyBuilder.name);
+    // Validate the entire builder before creating even a missing header.
+    // Read comments at insertion time as callers can mutate the builder list.
+    switch (dependencyBuilder) {
+      case DependencyBuilderGit():
+        _validateSingleLine(dependencyBuilder.url);
+        _validateSingleLine(dependencyBuilder.ref);
+        _validateSingleLine(dependencyBuilder.path);
+        dependencyBuilder.comments.forEach(_validateSingleLine);
+      case DependencyBuilderPath():
+        _validateSingleLine(dependencyBuilder.path);
+        dependencyBuilder.comments.forEach(_validateSingleLine);
+      case DependencyBuilderSdk():
+        _validateSingleLine(dependencyBuilder.path);
+        dependencyBuilder.comments.forEach(_validateSingleLine);
+      case DependencyBuilderAltHosted():
+        _validateSingleLine(dependencyBuilder.hostedUrl);
+        _validateSingleLine(dependencyBuilder.versionConstraint);
+        dependencyBuilder.comments.forEach(_validateSingleLine);
+      case DependencyBuilderPubHosted():
+        _validateSingleLine(dependencyBuilder.versionConstraint);
+        dependencyBuilder.comments.forEach(_validateSingleLine);
+    }
     // if we don't have a dependencies section then create it.
     if (_section.missing) {
       _section = SectionImpl.fromLine(

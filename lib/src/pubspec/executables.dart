@@ -46,6 +46,8 @@ class Executables implements Section {
   /// Add an executable to the PubSpec.
   ///
   Executables add({required String name, String? script}) {
+    _validateSingleLine(name);
+    _validateSingleLine(script);
     _ensure();
     final executable = ExecutableBuilder(name: name, script: script);
     var lineBefore = _section.headerLine;

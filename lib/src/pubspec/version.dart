@@ -62,6 +62,8 @@ class Version implements Section {
   String toString() => value;
 
   Version set(String version) {
+    _validateSingleLine(version);
+
     /// check for a valid version.
     try {
       _semVersion = sm.Version.parse(version);

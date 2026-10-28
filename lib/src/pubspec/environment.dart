@@ -129,6 +129,8 @@ class Environment implements Section {
 
   /// Set the sdk and flutter version constraints
   Environment set({String? sdk, String? flutter}) {
+    _validateSingleLine(sdk);
+    _validateSingleLine(flutter);
     if (sdk != null) {
       this.sdk = sdk;
     }
@@ -144,6 +146,7 @@ class Environment implements Section {
   /// pubspec.environment.sdk = '>=3.0.0 <4.0.0'
   /// ```
   set sdk(String versionConstraint) {
+    _validateSingleLine(versionConstraint);
     _ensure();
     if (_sdk.missing) {
       final sdkLine =
@@ -162,6 +165,7 @@ class Environment implements Section {
   /// pubspec.environment.flutter = '>=3.0.0'
   /// ```
   set flutter(String versionConstraint) {
+    _validateSingleLine(versionConstraint);
     _ensure();
     if (_flutter.missing) {
       final flutterLine = LineImpl.forInsertion(

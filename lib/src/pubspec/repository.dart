@@ -24,6 +24,7 @@ class Repository extends SectionSingleLine {
         super.missing(document, 0, keyName);
 
   Repository set(String url) {
+    _validateSingleLine(url);
     _url = url;
     super.value = url;
     return this;

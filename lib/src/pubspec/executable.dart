@@ -28,6 +28,7 @@ class Executable implements Section {
   String get name => _name;
 
   set name(String name) {
+    _validateSingleLine(name);
     _name = name;
 
     if (!_line.missing) {
@@ -39,6 +40,7 @@ class Executable implements Section {
   ///
   /// Do NOT pass the .dart extension just the basename.
   set script(String script) {
+    _validateSingleLine(script);
     _script = script;
     _line.value = script;
   }

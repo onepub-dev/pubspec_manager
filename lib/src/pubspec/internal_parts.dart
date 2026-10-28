@@ -54,6 +54,7 @@ part 'publish_to.dart';
 part 'pubspec.dart';
 part 'repository.dart';
 part 'string_list.dart';
+part 'single_line.dart';
 part 'version.dart';
 part 'version_constraint.dart';
 part 'version_constraint_builder.dart';

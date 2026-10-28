@@ -24,6 +24,8 @@ class Screenshots implements Section {
   int get length => _screenshots.length;
 
   Screenshots add({required String description, required String path}) {
+    _validateSingleLine(description);
+    _validateSingleLine(path);
     _ensureSectionExists();
     var lineBefore = _section.headerLine;
     if (_screenshots.isNotEmpty) {

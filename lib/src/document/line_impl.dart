@@ -27,7 +27,14 @@ class LineImpl implements Line, Renderer {
   // If the line isn't a full line comment but
   // contains an inline comment then the comment is stored here.
   @override
-  String? inlineComment;
+  String? get inlineComment => _inlineComment;
+
+  String? _inlineComment;
+
+  set inlineComment(String? value) {
+    _validateSingleLine(value);
+    _inlineComment = value;
+  }
 
   // the column the inline comment starts in
   @override
@@ -79,7 +86,7 @@ class LineImpl implements Line, Renderer {
       final c = _text.substring(i, i + 1);
       if (c == '#') {
         final whitespace = _preserverWhiteSpace(_text, i);
-        inlineComment = whitespace + _text.substring(i);
+        _inlineComment = whitespace + _text.substring(i);
         commentOffset = i;
         break;
       }
@@ -94,7 +101,7 @@ class LineImpl implements Line, Renderer {
         lineType = line.lineType,
         missing = line.missing,
         _keyValue = line._keyValue,
-        inlineComment = line.inlineComment,
+        _inlineComment = line.inlineComment,
         commentOffset = line.commentOffset;
 
   LineImpl.missing(this._document, this.lineType)
@@ -107,6 +114,7 @@ class LineImpl implements Line, Renderer {
   /// It will not have a line number until it has been inserted.
   factory LineImpl.forInsertion(Document document, String text,
       [LineType? lineType]) {
+    _validateSingleLine(text);
     final line = LineImpl(document, text, -1, lineType);
     return line;
   }
@@ -156,6 +164,7 @@ class LineImpl implements Line, Renderer {
   String get value => keyValue.value;
 
   set value(String value) {
+    _validateSingleLine(value);
     if (_keyValue == null) {
       _keyValue = KeyValue(key, value);
     } else {
@@ -172,6 +181,7 @@ class LineImpl implements Line, Renderer {
   String get key => keyValue.key;
 
   set key(String key) {
+    _validateSingleLine(key);
     _keyValue = keyValue.copy(key: key);
     _text = _keyValue.toString();
   }
@@ -271,6 +281,8 @@ class LineImpl implements Line, Renderer {
   String get childIndent => _spaces((indent + 1) * 2);
 
   static String buildLine(int indent, String key, String? value) {
+    _validateSingleLine(key);
+    _validateSingleLine(value);
     final sb = StringBuffer('''${expandi(indent)}$key:''');
     if (Strings.isNotBlank(value)) {
       sb.write(' $value');

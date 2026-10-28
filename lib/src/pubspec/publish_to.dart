@@ -46,6 +46,7 @@ class PublishTo implements Section {
   /// To prevent the package from being accidently published set this
   /// value to 'none'.
   PublishTo set(String url) {
+    _validateSingleLine(url);
     _url = url;
     _section.value = url;
     return this;

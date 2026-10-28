@@ -45,6 +45,7 @@ class DependencyPubHosted extends Dependency implements DependencyVersioned {
   String get name => _name;
 
   set name(String name) {
+    _validateSingleLine(name);
     _name = name;
     _line.key = name;
   }
@@ -54,6 +55,7 @@ class DependencyPubHosted extends Dependency implements DependencyVersioned {
 
   @override
   set versionConstraint(String version) {
+    _validateSingleLine(version);
     _version = version;
     _line.value = version;
   }

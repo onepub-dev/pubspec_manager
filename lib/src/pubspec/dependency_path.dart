@@ -61,6 +61,7 @@ class DependencyPath extends Dependency {
   String get name => _name;
 
   set name(String name) {
+    _validateSingleLine(name);
     _name = name;
     _line.key = name;
   }
@@ -68,6 +69,7 @@ class DependencyPath extends Dependency {
   String get path => _path;
 
   set path(String path) {
+    _validateSingleLine(path);
     _path = path;
     _pathLine.value = path;
   }

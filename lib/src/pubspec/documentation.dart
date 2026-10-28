@@ -28,6 +28,7 @@ class Documentation implements Section {
 
   /// Modifies the package's documentation url
   Documentation set(String url) {
+    _validateSingleLine(url);
     _url = url;
     _section.value = url;
 

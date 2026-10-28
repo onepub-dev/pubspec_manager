@@ -42,6 +42,8 @@ class EnvironmentBuilder {
         missing = true;
 
   Environment _attach(PubSpec pubspec, Line lineBefore) {
+    _validateSingleLine(_sdk);
+    _validateSingleLine(_flutter);
     if (missing) {
       return Environment._missing(pubspec.document);
     }

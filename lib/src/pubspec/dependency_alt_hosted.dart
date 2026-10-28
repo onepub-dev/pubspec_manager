@@ -90,6 +90,7 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
   String get name => _name;
 
   set name(String name) {
+    _validateSingleLine(name);
     _name = name;
     _line.key = name;
   }
@@ -99,6 +100,7 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
   String get hostedUrl => _hostedUrl;
 
   set hostedUrl(String hostedUrl) {
+    _validateSingleLine(hostedUrl);
     _hostedUrl = hostedUrl;
     _hostedUrlLine.value = _hostedUrl;
   }
@@ -112,6 +114,7 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
 
   @override
   set versionConstraint(String version) {
+    _validateSingleLine(version);
     _versionConstraint = version;
     _versionLine.value = version;
   }

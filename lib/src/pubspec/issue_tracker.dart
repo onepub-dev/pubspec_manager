@@ -27,6 +27,7 @@ class IssueTracker implements Section {
 
   /// Set the url of the package's issue tracker.
   IssueTracker set(String url) {
+    _validateSingleLine(url);
     _url = url;
     _section.value = url;
     return this;

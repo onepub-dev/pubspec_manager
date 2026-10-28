@@ -29,6 +29,7 @@ class StringListSection implements Section {
       _entries.any((entry) => entry.value.trim() == value.trim());
 
   StringListSection add(String value) {
+    _validateSingleLine(value);
     _ensureSectionExists();
     final text = Strings.isBlank(value)
         ? '${_section.headerLine.childIndent}-'
@@ -42,6 +43,7 @@ class StringListSection implements Section {
   }
 
   StringListSection addAll(List<String> values) {
+    values.forEach(_validateSingleLine);
     for (final value in values) {
       add(value);
     }

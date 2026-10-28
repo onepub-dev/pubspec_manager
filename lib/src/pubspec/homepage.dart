@@ -28,6 +28,7 @@ class Homepage implements Section {
 
   /// Set the url to the package's homepage.
   Homepage set(String url) {
+    _validateSingleLine(url);
     _url = url;
     _section.value = url;
     return this;

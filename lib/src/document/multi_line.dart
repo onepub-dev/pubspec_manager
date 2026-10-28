@@ -70,6 +70,8 @@ class MultiLine extends SectionImpl implements Section {
   ///   second line
   /// ```
   void set(String value) {
+    _validateSingleLine(key);
+
     /// we are not going to write out whitespace.
     if (Strings.isBlank(value)) {
       value = '';
@@ -78,12 +80,14 @@ class MultiLine extends SectionImpl implements Section {
     // remove existing child lines as we are replacing them.
     clearChildren();
 
-    final valueLines = LineSplitter.split(value);
+    final valueLines = LineSplitter.split(
+            value.replaceAll(RegExp(r'\r\n|[\r\u0085\u2028\u2029]'), '\n'))
+        .toList();
     final detachedLines = <LineDetached>[];
 
     if (valueLines.length == 1) {
       /// single line scaler (string)
-      detachedLines.add(LineDetached('$key: $value'));
+      detachedLines.add(LineDetached('$key: ${valueLines.single}'));
     } else {
       // start a multi-line scaler (string)
       detachedLines.add(LineDetached('$key: |'));

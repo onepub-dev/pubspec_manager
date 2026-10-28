@@ -17,9 +17,13 @@ class Description implements Section {
   Description._missing(Document document)
       : _multiLine = MultiLine.missing(document, keyName);
 
-  Description._fromString(Document document, String description)
-      : _multiLine = MultiLine.fromLine(
-            document.append(LineDetached('$keyName: $description')));
+  factory Description._fromString(Document document, String description) {
+    if (_yamlLineBreak.hasMatch(description)) {
+      return Description._missing(document)..set(description);
+    }
+    return Description._fromLine(
+        document.append(LineDetached('$keyName: $description')));
+  }
 
   factory Description._fromDocument(Document document) {
     final line = document.findTopLevelKey(keyName);
