@@ -381,26 +381,27 @@ class PubSpec {
   /// pubspec.yaml
   static String _findPubSpecFile(
       String directory, String filename, bool search) {
-    var path = join(directory, filename);
-    var parent = directory;
-    var found = true;
-    while (!io.File(path).existsSync()) {
-      if (!search) {
-        throw NotFoundException(path);
-      }
-      if (isRoot(parent)) {
-        found = false;
-        break;
-      }
-      parent = dirname(parent);
+    final requestedPath = join(directory, filename);
+    if (io.File(requestedPath).existsSync()) {
+      return requestedPath;
     }
-    path = join(parent, filename);
-
-    if (!found) {
-      throw NotFoundException(join(directory, filename));
+    if (!search) {
+      throw NotFoundException(requestedPath);
     }
 
-    return path;
+    // Absolute paths keep relative searches from getting stuck at '.'.
+    var current = normalize(absolute(directory));
+    while (true) {
+      final parent = dirname(current);
+      if (parent == current) {
+        throw NotFoundException(requestedPath);
+      }
+      final path = join(parent, filename);
+      if (io.File(path).existsSync()) {
+        return path;
+      }
+      current = parent;
+    }
   }
 
   static bool isRoot(String path) =>
