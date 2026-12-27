@@ -233,6 +233,8 @@ class LineImpl implements Line, Renderer {
     return found;
   }
 
+  static final _versionRange = RegExp(r'>=?\s*\d+\.');
+
   /// Render the Line as a String suitable to write
   /// back out to the pubspec.yaml
   @override
@@ -243,7 +245,11 @@ class LineImpl implements Line, Renderer {
         if (value.isBlank()) {
           rendered = '$_expand$key:';
         } else {
-          rendered = '$_expand$key: $value';
+          // A plain scalar can't start with '>' so a version range such as
+          // >=1.0.0 has to be quoted.
+          rendered = value.startsWith(_versionRange)
+              ? "$_expand$key: '$value'"
+              : '$_expand$key: $value';
         }
         return '$rendered${renderInlineComment(rendered.length)}';
       case LineType.blank:
