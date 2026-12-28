@@ -198,11 +198,11 @@ class Environment implements Section {
     }
     final sb = StringBuffer()..writeln('$keyName:');
     if (!_sdkLine.missing) {
-      sb.writeln(_sdkLine.text);
+      sb.writeln(_sdkLine.render());
     }
 
     if (!_flutterLine.missing) {
-      sb.writeln(_flutterLine.text);
+      sb.writeln(_flutterLine.render());
     }
 
     return sb.toString();
