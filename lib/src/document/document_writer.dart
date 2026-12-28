@@ -28,18 +28,25 @@ class FileWriter implements Writer {
 
   FileWriter(this.pathTo) : file = io.File(pathTo);
 
+  final _content = StringBuffer();
+
   @override
-  void init() {
+  void init() => _content.clear();
+
+  /// Flush once, after successful rendering. Retain the previous replacement
+  /// behaviour rather than overwriting a symbolic link's target.
+  void close() {
     if (file.existsSync()) {
       file.deleteSync();
     }
+    file.writeAsStringSync(_content.toString());
   }
-
-  void close() {}
 
   @override
   void write(String line) {
-    file.writeAsStringSync('$line$_lineTerminator', mode: io.FileMode.append);
+    _content
+      ..write(line)
+      ..write(_lineTerminator);
   }
 
   /// Platform specific line terminator.
@@ -71,8 +78,8 @@ class DocumentWriter {
         continue;
       }
       if (lines.containsKey(lineImpl.lineNo)) {
-        throw PubSpecException(lineImpl,
-            'Oops you found a bug. Duplicate line no ${line.lineNo}');
+        throw PubSpecException(
+            lineImpl, 'Oops you found a bug. Duplicate line no ${line.lineNo}');
       }
       lines.putIfAbsent(line.lineNo, () => lineImpl);
     }

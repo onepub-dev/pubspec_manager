@@ -233,6 +233,8 @@ class LineImpl implements Line, Renderer {
     return found;
   }
 
+  static final _versionRange = RegExp(r'>=?\s*\d+\.');
+
   /// Render the Line as a String suitable to write
   /// back out to the pubspec.yaml
   @override
@@ -240,10 +242,19 @@ class LineImpl implements Line, Renderer {
     String rendered;
     switch (lineType) {
       case LineType.key:
-        if (value.isBlank()) {
+        final currentValue = value;
+        final trimmed = currentValue.trim();
+        if (trimmed.isEmpty) {
           rendered = '$_expand$key:';
         } else {
-          rendered = '$_expand$key: $value';
+          // Whitespace preceding a version constraint is valid to pub_semver,
+          // but a plain YAML scalar still cannot start with '>'. Keep existing
+          // quotes and block-scalar indicators untouched.
+          final scalar =
+              trimmed.startsWith('>') && trimmed.startsWith(_versionRange)
+                  ? "'${trimmed.replaceAll("'", "''")}'"
+                  : currentValue;
+          rendered = '$_expand$key: $scalar';
         }
         return '$rendered${renderInlineComment(rendered.length)}';
       case LineType.blank:

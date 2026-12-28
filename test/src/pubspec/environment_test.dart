@@ -10,7 +10,7 @@ void main() {
     final pubspec = PubSpec.loadFromString('name: demo\n');
     pubspec.environment.sdk = '>=3.0.0';
 
-    expect(pubspec.environment.toString(), 'environment:\n  sdk: >=3.0.0\n');
+    expect(pubspec.environment.toString(), "environment:\n  sdk: '>=3.0.0'\n");
   });
 
   test('new environment renders when only flutter is set', () {
@@ -18,7 +18,7 @@ void main() {
     pubspec.environment.flutter = '>=3.0.0';
 
     expect(
-        pubspec.environment.toString(), 'environment:\n  flutter: >=3.0.0\n');
+        pubspec.environment.toString(), "environment:\n  flutter: '>=3.0.0'\n");
   });
 
   group('environment', () {

@@ -30,7 +30,7 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
 
   final LineImpl _hostedUrlLine;
 
-  final LineImpl _versionLine;
+  LineImpl _versionLine;
 
   static const keyName = 'hosted';
 
@@ -115,8 +115,14 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
   @override
   set versionConstraint(String version) {
     _validateSingleLine(version);
+    if (_versionLine.missing) {
+      _versionLine = LineImpl.forInsertion(
+          _section.document, '${_line.childIndent}version: $version');
+      _section.appendLine(_versionLine);
+    } else {
+      _versionLine.value = version;
+    }
     _versionConstraint = version;
-    _versionLine.value = version;
   }
 
   /// List of comments associated with the

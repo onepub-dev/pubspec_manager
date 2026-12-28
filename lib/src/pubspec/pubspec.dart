@@ -301,6 +301,7 @@ class PubSpec {
     /// the underlying lines control the order
     /// that each section is written to disk.
     write(writer);
+    writer.close();
   }
 
   void write(Writer writer) {
