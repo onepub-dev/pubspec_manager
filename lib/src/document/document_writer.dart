@@ -63,6 +63,7 @@ class DocumentWriter {
   Document document;
 
   final lines = <int, LineImpl>{};
+  var _complete = false;
 
   DocumentWriter(this.document);
 
@@ -88,26 +89,30 @@ class DocumentWriter {
   /// Write the contents of the pubspec.yaml [writer]
   void write(Writer writer) {
     writer.init();
-    final sorted = lines.keys.toList()..sort((a, b) => a - b);
+    // renderMissing fills every document line in its validated numbering
+    // order. Avoid sorting and allocating another list for a complete render.
+    if (_complete && lines.length == document._lines.length) {
+      for (var lineNo = 1; lineNo <= document._lines.length; lineNo++) {
+        writer.write(lines[lineNo]!.render());
+      }
+      return;
+    }
 
+    // Retain the existing behaviour for internal partial-render callers.
+    final sorted = lines.keys.toList()..sort((a, b) => a - b);
     for (final lineNo in sorted) {
-      final line = lines[lineNo];
-      writer.write(line!.render());
+      writer.write(lines[lineNo]!.render());
     }
   }
 
   /// Any lines which are independent of known keys will not have
   /// been rendered so now we render them verbatum.
   void renderMissing() {
-    final missing = <int, LineImpl>{};
     for (var lineNo = 1; lineNo <= document._lines.length; lineNo++) {
-      if (lines.containsKey(lineNo)) {
-        continue;
+      if (!lines.containsKey(lineNo)) {
+        lines[lineNo] = document._lines[lineNo - 1];
       }
-
-      final line = document._lines.elementAt(lineNo - 1);
-      missing.putIfAbsent(lineNo, () => line);
     }
-    lines.addAll(missing);
+    _complete = true;
   }
 }

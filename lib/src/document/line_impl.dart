@@ -78,19 +78,54 @@ class LineImpl implements Line, Renderer {
       return;
     }
 
-    // check for an inline comment.
-    // name: fred # an inline comment
-    var i = 0;
+    // In a scalar, a hash inside quotes or inside a plain word is data.
+    // E.g. tag_pattern: 'v#{{version}}' # actual comment
     commentOffset = 0;
-    for (; i < _text.length; i++) {
-      final c = _text.substring(i, i + 1);
-      if (c == '#') {
-        final whitespace = _preserverWhiteSpace(_text, i);
-        _inlineComment = whitespace + _text.substring(i);
-        commentOffset = i;
-        break;
+    final comment = _findCommentOffset();
+    if (comment != null) {
+      final whitespace = _preserverWhiteSpace(_text, comment);
+      _inlineComment = whitespace + _text.substring(comment);
+      commentOffset = comment;
+    }
+  }
+
+  int? _findCommentOffset() {
+    var i = 0;
+    if (lineType == LineType.key) {
+      i = _text.indexOf(':') + 1;
+      while (
+          i < _text.length && Strings.isWhitespaceRune(_text.codeUnitAt(i))) {
+        i++;
+      }
+      if (i < _text.length) {
+        final quote = _text.codeUnitAt(i);
+        if (quote == 0x27 || quote == 0x22) {
+          i++;
+          while (i < _text.length) {
+            final char = _text.codeUnitAt(i++);
+            if (quote == 0x22 && char == 0x5c) {
+              i++; // A backslash escapes the next character in double quotes.
+            } else if (char == quote) {
+              if (quote == 0x27 &&
+                  i < _text.length &&
+                  _text.codeUnitAt(i) == quote) {
+                i++; // A doubled apostrophe is a literal apostrophe.
+              } else {
+                break;
+              }
+            }
+          }
+        }
       }
     }
+
+    for (; i < _text.length; i++) {
+      if (_text.codeUnitAt(i) == 0x23 &&
+          (i == 0 || Strings.isWhitespaceRune(_text.codeUnitAt(i - 1)))) {
+        return i;
+      }
+    }
+    return null;
   }
 
   LineImpl.copy(LineImpl line)

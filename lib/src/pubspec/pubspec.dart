@@ -77,6 +77,18 @@ class PubSpec {
   /// when this package is globally activated ('dart pub global activate')
   late final Executables executables;
 
+  /// Pub workspace member paths or globs (Dart >=3.6; globs >=3.11).
+  late final workspace = WorkspaceSection._(this);
+
+  /// Resolution mode, including an explicit null for pubspec_overrides.yaml.
+  late final resolution = ResolutionSetting._(this);
+
+  /// Dart package-specific build/link hook configuration.
+  late final hooks = StructuredConfigSection._(this, 'hooks');
+
+  /// Flutter-specific options, including new and package-defined fields.
+  late final flutter = StructuredConfigSection._(this, 'flutter');
+
   /// Create an in memory pubspec.yaml.
   ///
   /// It can be saved to disk by calling [save].

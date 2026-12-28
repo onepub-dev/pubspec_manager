@@ -166,21 +166,13 @@ class _GitDetails {
     return _GitDetails._(url, ref, path, tagPattern);
   }
 
-  /// Decode the quoting we emit for patterns beginning with YAML indicators.
-  /// Existing ordinary quoted patterns are also supported.
-  static String _readTagPattern(String raw) {
-    if (raw.length >= 2 && raw.startsWith("'") && raw.endsWith("'")) {
-      return raw.substring(1, raw.length - 1).replaceAll("''", "'");
+  /// Parse the actual YAML scalar, including YAML-specific quote escapes.
+  static String? _readTagPattern(String raw) {
+    final parsed = loadYaml(raw);
+    if (parsed == null || parsed is String) {
+      return parsed as String?;
     }
-    if (raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"')) {
-      // JSON string escapes are a subset of YAML double-quoted escapes.
-      try {
-        return jsonDecode(raw) as String;
-      } on FormatException {
-        return raw.substring(1, raw.length - 1);
-      }
-    }
-    return raw;
+    throw PubSpecException.global('Git tag_pattern must be a string.');
   }
 
   LineImpl _attach(Document document, LineImpl lineBefore) {

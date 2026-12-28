@@ -46,8 +46,7 @@ class Version implements Section {
       _semVersion.isEmpty || _section.missing ? sm.Version.none : _semVersion;
 
   void setSemVersion(sm.Version value) {
-    _semVersion = value;
-    _section.headerLine.value = value.toString();
+    set(value.toString());
   }
 
   String get value {
@@ -66,7 +65,7 @@ class Version implements Section {
 
     /// check for a valid version.
     try {
-      _semVersion = sm.Version.parse(version);
+      _semVersion = parseSemVersion(version);
     } on FormatException catch (e) {
       throw VersionException('The passed version is invalid: ${e.message}');
     }
@@ -78,7 +77,7 @@ class Version implements Section {
         ..headerLine =
             _section.document.append(LineDetached('$keyName: $version'));
     } else {
-      _section.headerLine.value = _stripQuotes(version);
+      _section.headerLine.value = version;
     }
 
     return this;
