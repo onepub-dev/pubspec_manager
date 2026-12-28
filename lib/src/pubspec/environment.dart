@@ -127,7 +127,14 @@ class Environment implements Section {
     }
 
     final sdkLine = flutterDependencyLine.findKeyChild('sdk');
-    return !sdkLine.missing && sdkLine.value == 'flutter';
+    if (sdkLine.missing) {
+      return false;
+    }
+    try {
+      return loadYaml(sdkLine.value) == 'flutter';
+    } on YamlException {
+      return false;
+    }
   }
 
   /// Set the sdk and flutter version constraints

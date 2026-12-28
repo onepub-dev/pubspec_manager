@@ -7,6 +7,8 @@ import 'package:meta/meta.dart';
 import 'package:path/path.dart';
 import 'package:pub_semver/pub_semver.dart' as sm;
 import 'package:strings/strings.dart';
+import 'package:yaml/yaml.dart';
+import 'package:yaml_edit/yaml_edit.dart';
 
 import '../document/key_value.dart';
 import 'dependency_versioned.dart';
@@ -59,3 +61,4 @@ part 'single_line.dart';
 part 'version.dart';
 part 'version_constraint.dart';
 part 'version_constraint_builder.dart';
+part 'structured_fields.dart';

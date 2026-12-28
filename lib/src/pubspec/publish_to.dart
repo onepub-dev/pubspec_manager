@@ -54,11 +54,20 @@ class PublishTo implements Section {
 
   /// Returns true if the publish_to value is set to 'none'
   /// which indicates that the package should not be published.
-  bool isNone() => _url == noneKeyword;
+  bool isNone() => _decodedUrl == noneKeyword;
 
   /// Returns true if the publish_to value is missing or is an empty string.
   /// In this case the package would be published to the public repo pub
-  bool isPubDev() => _url.isEmpty;
+  bool isPubDev() => _decodedUrl == null || _decodedUrl == '';
+
+  Object? get _decodedUrl {
+    try {
+      return loadYaml(_url);
+    } on YamlException {
+      // An invalid value is not a default repository or the none sentinel.
+      return _url;
+    }
+  }
 
   /// Call this method to prevent the package from being published
   /// by setting the publish_to key to 'none'.

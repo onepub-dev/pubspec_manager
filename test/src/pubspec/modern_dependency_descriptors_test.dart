@@ -66,6 +66,28 @@ dependencies:
         {'after': '^1.0.0'});
   });
 
+  test('tag patterns preserve hashes inside quoted and plain values', () {
+    for (final pattern in [
+      'v#{{version}}',
+      "'v#{{version}}'",
+      '"v#{{version}}"',
+      r'"v\x23{{version}}"'
+    ]) {
+      final input = '''
+name: example
+dependencies:
+  tagged:
+    git:
+      url: https://example.com/git
+      tag_pattern: $pattern # actual comment
+''';
+      final spec = PubSpec.loadFromString(input);
+      final git = spec.dependencies['tagged']! as DependencyGit;
+      expect(git.tagPattern, 'v#{{version}}');
+      expect(spec.toString(), input);
+    }
+  });
+
   test('invalid new tag pattern cannot mutate a document', () {
     final spec = PubSpec(name: 'example');
     final original = spec.toString();
