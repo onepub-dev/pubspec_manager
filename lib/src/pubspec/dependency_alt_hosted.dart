@@ -28,7 +28,9 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
 
   final LineImpl _line;
 
-  final LineImpl _hostedUrlLine;
+  final LineImpl _hostedLine;
+  LineImpl _hostedUrlLine;
+  final String? hostedName;
 
   LineImpl _versionLine;
 
@@ -37,7 +39,9 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
   DependencyAltHosted._(
       this._dependencies,
       this._line,
+      this._hostedLine,
       this._hostedUrlLine,
+      this.hostedName,
       this._versionLine,
       this._section,
       this._name,
@@ -50,12 +54,17 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
       Dependencies dependencies, LineImpl line) {
     final section = SectionImpl.fromLine(line);
     final name = line.key;
-    final hostedUrlLine = line.findRequiredKeyChild('hosted');
-    final hostedUrl = hostedUrlLine.value.trim();
+    final hostedLine = line.findRequiredKeyChild('hosted');
+    final nestedUrl = hostedLine.findKeyChild('url');
+    final nestedName = hostedLine.findKeyChild('name');
+    final isMapping = !nestedUrl.missing || !nestedName.missing;
+    final hostedUrlLine = isMapping ? nestedUrl : hostedLine;
+    final hostedUrl = hostedUrlLine.missing ? '' : hostedUrlLine.value.trim();
+    final hostedName = nestedName.missing ? null : nestedName.value;
     final versionLine = line.findKeyChild('version');
     final versionConstraint = versionLine.missing ? null : versionLine.value;
-    return DependencyAltHosted._(dependencies, line, hostedUrlLine, versionLine,
-        section, name, hostedUrl, versionConstraint);
+    return DependencyAltHosted._(dependencies, line, hostedLine, hostedUrlLine,
+        hostedName, versionLine, section, name, hostedUrl, versionConstraint);
   }
 
   /// Creates an  [DependencyAltHosted] inserting it into the document after
@@ -69,9 +78,23 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
     final line = LineImpl.forInsertion(pubspec.document, '  $name: ');
 
     lineBefore = pubspec.document.insertAfter(line, lineBefore);
-    final hostedUrlLine =
-        LineImpl.forInsertion(pubspec.document, '    $keyName: $hostedUrl');
-    lineBefore = pubspec.document.insertAfter(hostedUrlLine, lineBefore);
+    final hostedLine = LineImpl.forInsertion(
+        pubspec.document,
+        dependency.hostedName == null
+            ? '    $keyName: $hostedUrl'
+            : '    $keyName:');
+    lineBefore = pubspec.document.insertAfter(hostedLine, lineBefore);
+    LineImpl hostedUrlLine;
+    if (dependency.hostedName != null) {
+      final hostedNameLine = LineImpl.forInsertion(
+          pubspec.document, '      name: ${dependency.hostedName}');
+      lineBefore = pubspec.document.insertAfter(hostedNameLine, lineBefore);
+      hostedUrlLine =
+          LineImpl.forInsertion(pubspec.document, '      url: $hostedUrl');
+      lineBefore = pubspec.document.insertAfter(hostedUrlLine, lineBefore);
+    } else {
+      hostedUrlLine = hostedLine;
+    }
 
     LineImpl versionLine;
     if (versionConstraint != null) {
@@ -82,8 +105,17 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
       versionLine = LineImpl.missing(pubspec.document, LineType.key);
     }
 
-    return DependencyAltHosted._(dependencies, line, hostedUrlLine, versionLine,
-        SectionImpl.fromLine(line), name, hostedUrl, versionConstraint);
+    return DependencyAltHosted._(
+        dependencies,
+        line,
+        hostedLine,
+        hostedUrlLine,
+        dependency.hostedName,
+        versionLine,
+        SectionImpl.fromLine(line),
+        name,
+        hostedUrl,
+        versionConstraint);
   }
 
   @override
@@ -101,8 +133,17 @@ class DependencyAltHosted extends Dependency implements DependencyVersioned {
 
   set hostedUrl(String hostedUrl) {
     _validateSingleLine(hostedUrl);
+    if (_hostedUrlLine.missing) {
+      // A legacy hosted map may omit the URL, indicating the default host.
+      _hostedUrlLine = LineImpl.forInsertion(
+          _section.document, '${_hostedLine.childIndent}url: $hostedUrl');
+      _section.document.insertAfter(_hostedUrlLine, _hostedLine);
+      _section._children
+          .insert(_section._children.indexOf(_hostedLine) + 1, _hostedUrlLine);
+    } else {
+      _hostedUrlLine.value = hostedUrl;
+    }
     _hostedUrl = hostedUrl;
-    _hostedUrlLine.value = _hostedUrl;
   }
 
   /// The version constraint of the dependency.

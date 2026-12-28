@@ -1,9 +1,11 @@
 part of 'internal_parts.dart';
 
 /// A dependency that is hosted in a git repository
-class DependencyGit extends Dependency {
+class DependencyGit extends Dependency implements DependencyVersioned {
   @override
   final SectionImpl _section;
+
+  late final _nestedVersion = _NestedDependencyVersion(_section);
 
   String _name;
 
@@ -48,16 +50,21 @@ class DependencyGit extends Dependency {
         LineImpl.forInsertion(pubspec.document, '  ${dependency.name}:');
     pubspec.document.insertAfter(line, lineBefore);
 
-    final section = SectionImpl.fromLine(line);
     final details = _GitDetails(dependency);
 
     final gitLine =
         LineImpl.forInsertion(pubspec.document, '    $keyName:$directUrl');
     pubspec.document.insertAfter(gitLine, line);
 
-    if (!isSimple) {
-      details._attach(section, gitLine);
+    final lastGitLine =
+        isSimple ? gitLine : details._attach(pubspec.document, gitLine);
+    if (dependency.versionConstraint != null) {
+      pubspec.document.insertAfter(
+          LineImpl.forInsertion(pubspec.document,
+              '${line.childIndent}version: ${dependency.versionConstraint}'),
+          lastGitLine);
     }
+    final section = SectionImpl.fromLine(line);
     return DependencyGit._(
         dependencies, line, gitLine, section, dependency.name, details);
   }
@@ -77,6 +84,15 @@ class DependencyGit extends Dependency {
 
   String? get path => _details.path;
 
+  /// Git tag pattern used for version solving, if set.
+  String? get tagPattern => _details.tagPattern;
+
+  @override
+  String get versionConstraint => _nestedVersion.value;
+
+  @override
+  set versionConstraint(String version) => _nestedVersion.value = version;
+
   /// List of comments associated with the
   /// dependency.
   @override
@@ -94,39 +110,46 @@ class DependencyGit extends Dependency {
   }
 }
 
+/// Validate the new tag pattern before mutating a document.
+void _validateGitTagPattern(String? ref, String? tagPattern) {
+  if (tagPattern == null) {
+    return;
+  }
+  if (ref != null) {
+    throw ArgumentError('Git ref and tagPattern are mutually exclusive.');
+  }
+  if (tagPattern.split('{{version}}').length != 2) {
+    throw ArgumentError('Git tagPattern must contain one {{version}} marker.');
+  }
+}
+
 /// Holds the details of a git dependency.
 class _GitDetails {
   final String url;
-
   final String? ref;
-
   final String? path;
+  final String? tagPattern;
 
-  LineImpl? urlLine;
-
-  LineImpl? refLine;
-
-  LineImpl? pathLine;
-
-  // GitDetails({this.url, this.ref, this.path});
   factory _GitDetails(DependencyBuilderGit dependency) => _GitDetails._(
         dependency.url,
         dependency.ref,
         dependency.path,
+        dependency.tagPattern,
       );
 
-  _GitDetails._(this.url, this.ref, this.path,
-      {this.urlLine, this.refLine, this.pathLine});
+  _GitDetails._(this.url, this.ref, this.path, this.tagPattern);
 
-  /// Load the git details associated with the git dependency
-  /// at [line]
+  /// Load the git details associated with the git dependency at [line].
   factory _GitDetails.fromLine(LineImpl line, String name) {
     final urlLine = line.findKeyChild('url');
     final refLine = line.findKeyChild('ref');
     final pathLine = line.findKeyChild('path');
+    final tagPatternLine = line.findKeyChild('tag_pattern');
 
     final path = !pathLine.missing ? pathLine.value : null;
     final ref = !refLine.missing ? refLine.value : null;
+    final tagPattern =
+        tagPatternLine.missing ? null : _readTagPattern(tagPatternLine.value);
     var url = !urlLine.missing ? urlLine.value : null;
 
     if (Strings.isNotBlank(line.value) && Strings.isNotBlank(url)) {
@@ -134,52 +157,48 @@ class _GitDetails {
           '''The git dependency for '$name' has the url specified twice. ''');
     }
 
-    url ??= line.value; // if the url is not a key then it may be the value.
-
+    url ??= line.value;
     if (Strings.isBlank(url)) {
       throw PubSpecException(line,
           '''The git dependency for '$name' requires a value or a 'url' key.''');
     }
 
-    return _GitDetails._(url, ref, path,
-        urlLine: urlLine, refLine: refLine, pathLine: pathLine);
+    return _GitDetails._(url, ref, path, tagPattern);
   }
 
-  List<Line> get lines => [
-        if (urlLine != null) urlLine!,
-        if (refLine != null) refLine!,
-        if (pathLine != null) pathLine!
-      ];
-
-  void _attach(SectionImpl section, LineImpl lineBefore) {
-    if (_attachLine(section, lineBefore,
-        key: 'url', value: url, inserted: (line) => urlLine = line)) {
-      lineBefore = urlLine!;
+  /// Decode the quoting we emit for patterns beginning with YAML indicators.
+  /// Existing ordinary quoted patterns are also supported.
+  static String _readTagPattern(String raw) {
+    if (raw.length >= 2 && raw.startsWith("'") && raw.endsWith("'")) {
+      return raw.substring(1, raw.length - 1).replaceAll("''", "'");
     }
-    if (_attachLine(section, lineBefore,
-        key: 'ref', value: ref, inserted: (line) => refLine = line)) {
-      lineBefore = refLine!;
+    if (raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"')) {
+      // JSON string escapes are a subset of YAML double-quoted escapes.
+      try {
+        return jsonDecode(raw) as String;
+      } on FormatException {
+        return raw.substring(1, raw.length - 1);
+      }
     }
-    if (_attachLine(section, lineBefore,
-        key: 'path', value: path, inserted: (line) => pathLine = line)) {
-      lineBefore = pathLine!;
-    }
+    return raw;
   }
 
-  bool _attachLine(SectionImpl section, Line lineBefore,
-      {required String key,
-      required String? value,
-      required void Function(LineImpl) inserted}) {
-    var attached = false;
-    if (value != null) {
-      final line = LineImpl.forInsertion(
-        section.document,
-        '      $key: $value',
-      );
-      section.document.insertAfter(line, lineBefore);
-      inserted(line);
-      attached = true;
+  LineImpl _attach(Document document, LineImpl lineBefore) {
+    final indent = lineBefore.childIndent;
+    for (final entry in <String, String?>{
+      'url': url,
+      'ref': ref,
+      'path': path,
+      // YAML indicators and braces in an unprefixed pattern require quotes.
+      'tag_pattern':
+          tagPattern == null ? null : "'${tagPattern!.replaceAll("'", "''")}'",
+    }.entries) {
+      if (entry.value != null) {
+        final line = LineImpl.forInsertion(
+            document, '$indent${entry.key}: ${entry.value}');
+        lineBefore = document.insertAfter(line, lineBefore);
+      }
     }
-    return attached;
+    return lineBefore;
   }
 }

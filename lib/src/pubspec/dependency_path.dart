@@ -8,11 +8,13 @@ part of 'internal_parts.dart';
 /// dependencies:
 ///   dcli:
 ///     path: ../dcli
-class DependencyPath extends Dependency {
+class DependencyPath extends Dependency implements DependencyVersioned {
   static const keyName = 'path';
 
   @override
   final SectionImpl _section;
+
+  late final _nestedVersion = _NestedDependencyVersion(_section);
 
   String _name;
 
@@ -52,6 +54,12 @@ class DependencyPath extends Dependency {
     final pathLine = LineImpl.forInsertion(
         pubspec.document, '${line.childIndent}path: $path');
     pubspec.document.insertAfter(pathLine, line);
+    if (dependency.versionConstraint != null) {
+      pubspec.document.insertAfter(
+          LineImpl.forInsertion(pubspec.document,
+              '${line.childIndent}version: ${dependency.versionConstraint}'),
+          pathLine);
+    }
 
     final section = SectionImpl.fromLine(line);
     return DependencyPath._(dependencies, line, pathLine, section, name, path);
@@ -73,6 +81,12 @@ class DependencyPath extends Dependency {
     _path = path;
     _pathLine.value = path;
   }
+
+  @override
+  String get versionConstraint => _nestedVersion.value;
+
+  @override
+  set versionConstraint(String version) => _nestedVersion.value = version;
 
   /// List of comments associated with the
   /// dependency.

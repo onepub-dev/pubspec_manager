@@ -60,16 +60,23 @@ class Dependencies {
       case DependencyBuilderGit():
         _validateSingleLine(dependencyBuilder.url);
         _validateSingleLine(dependencyBuilder.ref);
+        _validateSingleLine(dependencyBuilder.tagPattern);
+        _validateSingleLine(dependencyBuilder.versionConstraint);
+        _validateGitTagPattern(
+            dependencyBuilder.ref, dependencyBuilder.tagPattern);
         _validateSingleLine(dependencyBuilder.path);
         dependencyBuilder.comments.forEach(_validateSingleLine);
       case DependencyBuilderPath():
         _validateSingleLine(dependencyBuilder.path);
+        _validateSingleLine(dependencyBuilder.versionConstraint);
         dependencyBuilder.comments.forEach(_validateSingleLine);
       case DependencyBuilderSdk():
         _validateSingleLine(dependencyBuilder.path);
+        _validateSingleLine(dependencyBuilder.versionConstraint);
         dependencyBuilder.comments.forEach(_validateSingleLine);
       case DependencyBuilderAltHosted():
         _validateSingleLine(dependencyBuilder.hostedUrl);
+        _validateSingleLine(dependencyBuilder.hostedName);
         _validateSingleLine(dependencyBuilder.versionConstraint);
         dependencyBuilder.comments.forEach(_validateSingleLine);
       case DependencyBuilderPubHosted():

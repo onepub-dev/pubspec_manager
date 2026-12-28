@@ -33,6 +33,7 @@ part 'dependency_builder_path.dart';
 part 'dependency_builder_pub_hosted.dart';
 part 'dependency_builder_sdk.dart';
 part 'dependency_git.dart';
+part 'dependency_nested_version.dart';
 part 'dependency_path.dart';
 part 'dependency_pub_hosted.dart';
 part 'dependency_sdk.dart';

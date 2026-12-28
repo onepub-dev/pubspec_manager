@@ -12,6 +12,13 @@ class DependencyBuilderGit implements DependencyBuilder {
 
   final String? path;
 
+  /// Git tag pattern containing a single {{version}} marker (Dart >=3.9).
+  /// Mutually exclusive with [ref].
+  final String? tagPattern;
+
+  /// Optional outer constraint, used to select matching tagged versions.
+  final String? versionConstraint;
+
   final List<String> _comments;
 
   DependencyBuilderGit({
@@ -19,6 +26,8 @@ class DependencyBuilderGit implements DependencyBuilder {
     required this.url,
     this.ref,
     this.path,
+    this.tagPattern,
+    this.versionConstraint,
     List<String>? comments,
   }) : _comments = comments ?? <String>[];
 
@@ -26,7 +35,7 @@ class DependencyBuilderGit implements DependencyBuilder {
   /// dependency.
   List<String> get comments => _comments;
 
-  bool get isSimple => ref == null && path == null;
+  bool get isSimple => ref == null && path == null && tagPattern == null;
 
   @override
   DependencyGit _attach(
