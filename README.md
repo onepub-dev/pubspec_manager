@@ -217,4 +217,4 @@ void explicitPath() {
 
 For workspace paths, resolution, version-tagged Git dependencies, hooks,
 Flutter configuration, SDK requirements and current YAML support limits, see
-[pubspec conformance and editing coverage](docs/pubspec-conformance.md).
+[pubspec conformance and editing coverage](doc/pubspec-conformance.md).

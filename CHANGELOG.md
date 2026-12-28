@@ -1,3 +1,12 @@
+# 4.2.0
+- Correct YAML quoting for leading comparison operators and whitespace-prefixed version ranges, including nested dependency descriptors (#22, #23). Thanks to Saiyam Verma for the original contribution.
+- Add modern Git `tag_pattern`, outer source version constraints, hosted mapping forms and source descriptor editing fixes (#24).
+- Add workspace paths/globs, resolution and explicit null overrides, and structured Flutter and build-hook configuration APIs (#25).
+- Preserve unknown fields and comments during structured edits. Correct quoted metadata, description escaping, YAML hash handling and version setters. Single-line `description.value` now decodes YAML string quotes; `description.yamlValue` exposes complete folded/literal semantics.
+- Accelerate parsing, rendering and saving of large manifests, with benchmark and exact-byte regression coverage.
+- Add CI across Linux, Windows and macOS and a standalone Dart 3.0.7 consumer check. Retain the Dart 3.0 minimum SDK.
+- Document current Dart/Flutter conformance and legacy YAML parser limitations.
+
 # 4.1.1
 - Bound searches for missing relative pubspec paths and comment-heavy YAML.
 - Reject line breaks in single-line metadata and comments to prevent YAML key injection.
