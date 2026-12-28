@@ -243,17 +243,17 @@ class LineImpl implements Line, Renderer {
     switch (lineType) {
       case LineType.key:
         final currentValue = value;
-        if (currentValue.isBlank()) {
+        final trimmed = currentValue.trim();
+        if (trimmed.isEmpty) {
           rendered = '$_expand$key:';
         } else {
           // Whitespace preceding a version constraint is valid to pub_semver,
           // but a plain YAML scalar still cannot start with '>'. Keep existing
           // quotes and block-scalar indicators untouched.
-          final leadingTrimmed = currentValue.trimLeft();
-          final scalar = leadingTrimmed.startsWith('>') &&
-                  leadingTrimmed.startsWith(_versionRange)
-              ? "'${leadingTrimmed.trimRight().replaceAll("'", "''")}'"
-              : currentValue;
+          final scalar =
+              trimmed.startsWith('>') && trimmed.startsWith(_versionRange)
+                  ? "'${trimmed.replaceAll("'", "''")}'"
+                  : currentValue;
           rendered = '$_expand$key: $scalar';
         }
         return '$rendered${renderInlineComment(rendered.length)}';

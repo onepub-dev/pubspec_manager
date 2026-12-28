@@ -152,8 +152,17 @@ class Document {
   List<LineImpl> childrenOf(Line parent,
       {LineType? type, bool descendants = false}) {
     final children = <LineImpl>[];
-    for (final line in _lines) {
-      /// wait until we see a line that is after the parent.
+    // Attached lines are numbered from one and validated after mutation.
+    // Start just after the parent instead of repeatedly scanning its prefix.
+    // For callers passing an unattached or foreign Line, retain the old scan.
+    final startIndex = parent.lineNo;
+    final start = startIndex > 0 &&
+            startIndex <= _lines.length &&
+            identical(_lines[startIndex - 1], parent)
+        ? startIndex
+        : 0;
+    for (var i = start; i < _lines.length; i++) {
+      final line = _lines[i];
       if (line.lineNo > parent.lineNo) {
         final isCommentOrBlank = line.lineType == LineType.comment ||
             line.lineType == LineType.blank;

@@ -49,17 +49,17 @@ dev_dependencies:
       final parsed = loadYaml(rendered) as YamlMap;
       final section = loadYaml(spec.environment.toString()) as YamlMap;
       for (final value in [
-        parsed['environment']['sdk'],
-        parsed['environment']['flutter'],
-        parsed['dependencies']['existing'],
-        parsed['dependencies']['added'],
-        parsed['dev_dependencies']['hosted']['version'],
-        parsed['dependency_overrides']['override_added']['version'],
-        section['environment']['sdk'],
-        section['environment']['flutter'],
+        _lookup(parsed, 'environment.sdk'),
+        _lookup(parsed, 'environment.flutter'),
+        _lookup(parsed, 'dependencies.existing'),
+        _lookup(parsed, 'dependencies.added'),
+        _lookup(parsed, 'dev_dependencies.hosted.version'),
+        _lookup(parsed, 'dependency_overrides.override_added.version'),
+        _lookup(section, 'environment.sdk'),
+        _lookup(section, 'environment.flutter'),
       ]) {
         expect(value, isA<String>());
-        expect(semver.VersionConstraint.parse(value as String), expected);
+        expect(semver.VersionConstraint.parse(value! as String), expected);
       }
       expect(rendered, contains('# keep sdk comment'));
       expect(rendered, contains('# keep dependency comment'));
@@ -76,11 +76,12 @@ dev_dependencies:
               EnvironmentBuilder(sdk: constraint, flutter: constraint));
       final yaml = loadYaml(constructed.toString()) as YamlMap;
       expect(
-          semver.VersionConstraint.parse(yaml['environment']['sdk'] as String),
+          semver.VersionConstraint.parse(
+              _lookup(yaml, 'environment.sdk')! as String),
           expected);
       expect(
           semver.VersionConstraint.parse(
-              yaml['environment']['flutter'] as String),
+              _lookup(yaml, 'environment.flutter')! as String),
           expected);
     });
   }
@@ -94,23 +95,23 @@ dependencies:
   # keep second comment
   second: ^1.0.0
 ''');
-    final first = spec.dependencies['first']! as DependencyAltHosted;
-    first.versionConstraint = '>=1.0.0 <2.0.0';
-    first.versionConstraint = '>=1.1.0 <2.0.0';
+    (spec.dependencies['first']! as DependencyAltHosted)
+      ..versionConstraint = '>=1.0.0 <2.0.0'
+      ..versionConstraint = '>=1.1.0 <2.0.0';
 
-    final newHosted = spec.devDependencies.add(DependencyBuilderAltHosted(
-        name: 'third',
-        hostedUrl: 'https://example.com')) as DependencyAltHosted;
-    newHosted.versionConstraint = '>=2.0.0';
+    (spec.devDependencies.add(DependencyBuilderAltHosted(
+            name: 'third',
+            hostedUrl: 'https://example.com')) as DependencyAltHosted)
+        .versionConstraint = '>=2.0.0';
 
     spec.devDependencies.add(DependencyBuilderPubHosted(
         name: 'fourth', versionConstraint: '^1.0.0'));
     final rendered = spec.toString();
     final yaml = loadYaml(rendered) as YamlMap;
-    expect(yaml['dependencies']['first']['version'], '>=1.1.0 <2.0.0');
-    expect(yaml['dependencies']['second'], '^1.0.0');
-    expect(yaml['dev_dependencies']['third']['version'], '>=2.0.0');
-    expect(yaml['dev_dependencies']['fourth'], '^1.0.0');
+    expect(_lookup(yaml, 'dependencies.first.version'), '>=1.1.0 <2.0.0');
+    expect(_lookup(yaml, 'dependencies.second'), '^1.0.0');
+    expect(_lookup(yaml, 'dev_dependencies.third.version'), '>=2.0.0');
+    expect(_lookup(yaml, 'dev_dependencies.fourth'), '^1.0.0');
     expect(rendered, contains('# keep second comment'));
     expect(PubSpec.loadFromString(rendered).toString(), rendered);
 
@@ -148,8 +149,7 @@ unrecognised:
   test('save and repeated save preserve content and platform newlines', () {
     final directory = Directory.systemTemp.createTempSync('pubspec_range_');
     try {
-      final file = File('${directory.path}/pubspec.yaml');
-      file.writeAsStringSync('''
+      final file = File('${directory.path}/pubspec.yaml')..writeAsStringSync('''
 name: example
 environment:
   sdk: ^3.0.0 # comment
@@ -163,12 +163,11 @@ dependencies:
       spec.save();
       final once = file.readAsStringSync();
       final parsed = loadYaml(once) as YamlMap;
-      expect(parsed['environment']['sdk'], '>=3.0.0 <4.0.0');
-      expect(parsed['dependencies']['d'], '>=1.0.0 <2.0.0');
+      expect(_lookup(parsed, 'environment.sdk'), '>=3.0.0 <4.0.0');
+      expect(_lookup(parsed, 'dependencies.d'), '>=1.0.0 <2.0.0');
       spec.save();
       expect(file.readAsStringSync(), once);
-      final reloaded = PubSpec.loadFromPath(file.path);
-      reloaded.save();
+      PubSpec.loadFromPath(file.path).save();
       expect(file.readAsStringSync(), once);
       final terminator = Platform.isWindows ? '\r\n' : '\n';
       expect(once, endsWith(terminator));
@@ -177,4 +176,12 @@ dependencies:
       directory.deleteSync(recursive: true);
     }
   });
+}
+
+Object? _lookup(YamlMap yaml, String path) {
+  Object? value = yaml;
+  for (final key in path.split('.')) {
+    value = (value! as YamlMap)[key];
+  }
+  return value;
 }
