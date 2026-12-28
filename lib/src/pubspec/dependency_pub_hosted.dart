@@ -15,17 +15,20 @@ class DependencyPubHosted extends Dependency implements DependencyVersioned {
   /// The line this dependency is attached to.
   final LineImpl _line;
 
+  /// The scalar value line, or the outer map's explicit version line.
+  final LineImpl _versionLine;
+
   final Dependencies _dependencies;
 
-  DependencyPubHosted._(
-      this._dependencies, this._line, this._section, this._name, this._version)
+  DependencyPubHosted._(this._dependencies, this._line, this._versionLine,
+      this._section, this._name, this._version)
       : super._();
 
   factory DependencyPubHosted._fromLine(
-          Dependencies dependencies, LineImpl line) =>
+          Dependencies dependencies, LineImpl line, {LineImpl? versionLine}) =>
       // the line is of the form '<name>: <version>'
-      DependencyPubHosted._(
-          dependencies, line, SectionImpl.fromLine(line), line.key, line.value);
+      DependencyPubHosted._(dependencies, line, versionLine ?? line,
+          SectionImpl.fromLine(line), line.key, (versionLine ?? line).value);
 
   factory DependencyPubHosted._insertAfter(
     Dependencies dependencies,
@@ -35,10 +38,11 @@ class DependencyPubHosted extends Dependency implements DependencyVersioned {
   ) {
     final name = dependency.name;
     final version = dependency.versionConstraint;
-    final line = LineImpl.forInsertion(pubspec.document, '  $name: $version');
+    final line =
+        LineImpl.forInsertion(pubspec.document, '  $name: ${version ?? ''}');
     final inserted = pubspec.document.insertAfter(line, lineBefore);
-    return DependencyPubHosted._(
-        dependencies, inserted, SectionImpl.fromLine(inserted), name, version);
+    return DependencyPubHosted._(dependencies, inserted, inserted,
+        SectionImpl.fromLine(inserted), name, version);
   }
 
   @override
@@ -51,13 +55,22 @@ class DependencyPubHosted extends Dependency implements DependencyVersioned {
   }
 
   @override
-  String get versionConstraint => _version ?? 'any';
+  String get versionConstraint {
+    final version = _version?.trim() ?? '';
+    if (version.isEmpty ||
+        version.toLowerCase() == 'null' ||
+        version == '~' ||
+        version == '{}') {
+      return 'any';
+    }
+    return _version!;
+  }
 
   @override
   set versionConstraint(String version) {
     _validateSingleLine(version);
     _version = version;
-    _line.value = version;
+    _versionLine.value = version;
   }
 
   /// List of comments associated with the

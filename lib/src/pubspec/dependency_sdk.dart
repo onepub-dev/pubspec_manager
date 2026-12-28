@@ -8,9 +8,11 @@ part of 'internal_parts.dart';
 /// dependencies:
 ///   flutter:
 ///     sdk: flutter
-class DependencySdk extends Dependency {
+class DependencySdk extends Dependency implements DependencyVersioned {
   @override
   final SectionImpl _section;
+
+  late final _nestedVersion = _NestedDependencyVersion(_section);
 
   @override
   final String name;
@@ -31,8 +33,8 @@ class DependencySdk extends Dependency {
 
   /// Creates Path dependency from an existing [Line] in
   /// the document.
-  DependencySdk._(this._dependencies, this._line, this._section, this.name,
-      this.sdk)
+  DependencySdk._(
+      this._dependencies, this._line, this._section, this.name, this.sdk)
       : super._();
 
   factory DependencySdk._fromLine(Dependencies dependencies, LineImpl line) {
@@ -43,11 +45,8 @@ class DependencySdk extends Dependency {
 
   /// Creates an Sdk Dependency inserting it into the document after
   /// [lineBefore]
-  factory DependencySdk._insertAfter(
-      Dependencies dependencies,
-      PubSpec pubspec,
-      Line lineBefore,
-      DependencyBuilderSdk dependency) {
+  factory DependencySdk._insertAfter(Dependencies dependencies, PubSpec pubspec,
+      Line lineBefore, DependencyBuilderSdk dependency) {
     final name = dependency.name;
     final sdk = dependency.path;
 
@@ -57,10 +56,22 @@ class DependencySdk extends Dependency {
     final sdkLine = LineImpl.forInsertion(
         pubspec.document, '${line.childIndent}$keyName: $sdk');
     pubspec.document.insertAfter(sdkLine, line);
+    if (dependency.versionConstraint != null) {
+      pubspec.document.insertAfter(
+          LineImpl.forInsertion(pubspec.document,
+              '${line.childIndent}version: ${dependency.versionConstraint}'),
+          sdkLine);
+    }
 
     return DependencySdk._(
         dependencies, line, SectionImpl.fromLine(line), name, sdk);
   }
+
+  @override
+  String get versionConstraint => _nestedVersion.value;
+
+  @override
+  set versionConstraint(String version) => _nestedVersion.value = version;
 
   /// List of comments associated with the
   /// dependency.

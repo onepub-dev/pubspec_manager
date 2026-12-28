@@ -15,11 +15,15 @@ class DependencyBuilderPath implements DependencyBuilder {
 
   final String path;
 
+  /// Optional version constraint of the resolved package.
+  final String? versionConstraint;
+
   final List<String> _comments;
 
   DependencyBuilderPath({
     required this.name,
     required this.path,
+    this.versionConstraint,
     List<String>? comments,
   }) : _comments = comments ?? <String>[];
 

@@ -20,6 +20,10 @@ class DependencyBuilderAltHosted implements DependencyBuilder {
   /// e.g. `https://onepub.dev/packages/dcli`
   final String hostedUrl;
 
+  /// Explicit package name in the legacy mapping-form hosted descriptor.
+  /// Leave null to use the shorthand URL form and infer the package name.
+  final String? hostedName;
+
   /// The version constraint for the dependency
   /// e.g. ^1.0.0
   final String? versionConstraint;
@@ -29,6 +33,7 @@ class DependencyBuilderAltHosted implements DependencyBuilder {
   DependencyBuilderAltHosted({
     required this.name,
     required this.hostedUrl,
+    this.hostedName,
     this.versionConstraint,
     List<String>? comments,
   }) : _comments = comments ?? <String>[];

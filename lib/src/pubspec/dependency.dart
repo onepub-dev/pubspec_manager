@@ -5,7 +5,6 @@ part of 'internal_parts.dart';
 sealed class Dependency {
   const Dependency._();
 
-
   /// Loads a dependency located at [line].
   factory Dependency._loadFrom(Dependencies dependencies, LineImpl line) {
     final children = line.childrenOf(type: LineType.key);
@@ -28,6 +27,11 @@ sealed class Dependency {
 
     // none of the children had one of the expected keys.
     if (depTypeLine == null) {
+      // Pub treats a map with only a version constraint as default hosted.
+      if (children.length == 1 && children.single.key == 'version') {
+        return DependencyPubHosted._fromLine(dependencies, line,
+            versionLine: children.single);
+      }
       // there may have been multiple unexpcted children but we just
       // report the first one.
       throw PubSpecException(
